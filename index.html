@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Talkshow — Master Data Analysis with Power BI | The Future Analyst</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300&family=Lexend:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --teal: #2BBBA9;
+    --teal-dark: #239E8E;
+    --teal-light: #34EEC3;
+    --teal-mid: #2FD8B8;
+    --teal-pale: #ACD8D2;
+    --navy: #0D1F1D;
+    --navy-mid: #122422;
+    --white: #FFFFFF;
+    --gray: #ACD8D2;
+    --accent: #34EEC3;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Be Vietnam Pro', sans-serif;
+    background: var(--navy);
+    color: var(--white);
+    overflow-x: hidden;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; width: 100%; z-index: 100;
+    padding: 20px 60px;
+    display: flex; justify-content: space-between; align-items: center;
+    background: rgba(10,22,40,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(0,180,166,0.15);
+  }
+  .logo { font-family: 'Lexend', sans-serif; font-weight: 800; font-size: 18px; letter-spacing: 1px; }
+  .logo span { color: var(--teal); }
+  .nav-cta {
+    background: var(--teal); color: #0D1F1D;
+    padding: 10px 24px; border-radius: 6px;
+    font-weight: 600; font-size: 14px; text-decoration: none;
+    transition: all 0.2s;
+  }
+  .nav-cta:hover { background: var(--teal-light); transform: translateY(-1px); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex; align-items: center;
+    padding: 120px 60px 80px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 70% 50%, rgba(43,187,169,0.15) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 60% at 10% 80%, rgba(52,238,195,0.07) 0%, transparent 60%);
+  }
+
+  .grid-overlay {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(43,187,169,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(43,187,169,0.05) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+
+  .hero-content { position: relative; z-index: 2; max-width: 680px; }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(0,180,166,0.12); border: 1px solid rgba(0,180,166,0.3);
+    border-radius: 100px; padding: 6px 16px;
+    font-size: 13px; color: var(--teal); font-weight: 500;
+    margin-bottom: 28px;
+    animation: fadeUp 0.6s ease both;
+  }
+  .badge-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--teal); animation: pulse 1.5s infinite; }
+
+  @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.3; } }
+  @keyframes fadeUp { from { opacity:0; transform: translateY(20px); } to { opacity:1; transform: translateY(0); } }
+
+  .hero h1 {
+    font-family: 'Lexend', sans-serif;
+    font-size: clamp(38px, 5.5vw, 68px);
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -1px;
+    margin-bottom: 24px;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+
+  .hero h1 em { color: var(--teal); font-style: normal; }
+
+  .hero-desc {
+    font-size: 18px; line-height: 1.7; color: #ACD8D2;
+    margin-bottom: 40px;
+    animation: fadeUp 0.6s 0.2s ease both;
+    max-width: 540px;
+  }
+
+  .hero-actions {
+    display: flex; gap: 16px; align-items: center; flex-wrap: wrap;
+    animation: fadeUp 0.6s 0.3s ease both;
+  }
+
+  .btn-primary {
+    background: var(--teal); color: #0D1F1D;
+    padding: 16px 36px; border-radius: 8px;
+    font-weight: 700; font-size: 16px; text-decoration: none;
+    transition: all 0.25s; display: inline-block;
+    box-shadow: 0 0 30px rgba(43,187,169,0.35);
+  }
+  .btn-primary:hover { background: var(--teal-light); transform: translateY(-2px); box-shadow: 0 0 40px rgba(52,238,195,0.5); }
+
+  .btn-secondary {
+    color: var(--white); font-size: 15px; font-weight: 500;
+    text-decoration: none; display: flex; align-items: center; gap: 8px;
+    opacity: 0.8; transition: opacity 0.2s;
+  }
+  .btn-secondary:hover { opacity: 1; }
+
+  .hero-visual {
+    position: absolute; right: 60px; top: 50%; transform: translateY(-50%);
+    width: 420px; animation: fadeUp 0.8s 0.4s ease both;
+  }
+
+  .dashboard-mockup {
+    background: var(--navy-mid);
+    border: 1px solid rgba(0,180,166,0.2);
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.5), 0 0 0 1px rgba(0,180,166,0.1);
+  }
+
+  .dash-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 20px;
+  }
+  .dash-title { font-family: 'Lexend', sans-serif; font-size: 13px; font-weight: 700; color: var(--teal); }
+  .dash-dots { display: flex; gap: 5px; }
+  .dash-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.15); }
+
+  .kpi-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 16px; }
+  .kpi {
+    background: rgba(0,180,166,0.08); border: 1px solid rgba(0,180,166,0.15);
+    border-radius: 10px; padding: 12px;
+  }
+  .kpi-label { font-size: 10px; color: var(--gray); margin-bottom: 4px; }
+  .kpi-value { font-family: 'Lexend', sans-serif; font-size: 18px; font-weight: 700; color: var(--teal); }
+  .kpi-change { font-size: 10px; color: #34EEC3; }
+
+  .chart-bar { background: rgba(0,180,166,0.08); border: 1px solid rgba(0,180,166,0.15); border-radius: 10px; padding: 14px; margin-bottom: 12px; }
+  .chart-label { font-size: 10px; color: var(--gray); margin-bottom: 10px; }
+  .bars { display: flex; align-items: flex-end; gap: 6px; height: 60px; }
+  .bar { flex: 1; border-radius: 4px 4px 0 0; background: var(--teal); opacity: 0.7; transition: opacity 0.2s; }
+  .bar:hover { opacity: 1; }
+  .bar-accent { background: var(--accent); opacity: 0.9; }
+
+  .tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tag { background: rgba(0,180,166,0.1); border: 1px solid rgba(0,180,166,0.2); border-radius: 100px; padding: 4px 10px; font-size: 10px; color: var(--teal); }
+
+  /* STATS */
+  .stats-band {
+    padding: 50px 60px;
+    border-top: 1px solid rgba(0,180,166,0.1);
+    border-bottom: 1px solid rgba(0,180,166,0.1);
+    display: grid; grid-template-columns: repeat(4,1fr); gap: 40px;
+    text-align: center;
+  }
+  .stat-num { font-family: 'Lexend', sans-serif; font-size: 42px; font-weight: 800; color: var(--teal); }
+  .stat-label { font-size: 14px; color: var(--gray); margin-top: 4px; }
+
+  /* SECTION BASE */
+  section { padding: 100px 60px; }
+  .section-tag { font-size: 12px; font-weight: 600; color: var(--teal); letter-spacing: 3px; text-transform: uppercase; margin-bottom: 14px; }
+  .section-title { font-family: 'Lexend', sans-serif; font-size: clamp(28px, 3.5vw, 44px); font-weight: 800; line-height: 1.15; margin-bottom: 20px; }
+  .section-desc { font-size: 17px; line-height: 1.7; color: #ACD8D2; max-width: 520px; }
+
+  /* ABOUT */
+  .about { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+
+  .agenda-list { margin-top: 40px; display: flex; flex-direction: column; gap: 16px; }
+  .agenda-item {
+    display: flex; gap: 16px; align-items: flex-start;
+    padding: 18px 20px;
+    background: rgba(0,180,166,0.06); border: 1px solid rgba(0,180,166,0.15);
+    border-radius: 12px;
+    transition: all 0.25s;
+  }
+  .agenda-item:hover { background: rgba(0,180,166,0.1); border-color: rgba(0,180,166,0.3); }
+  .agenda-num { font-family: 'Lexend', sans-serif; font-size: 13px; font-weight: 700; color: var(--teal); min-width: 30px; }
+  .agenda-text { font-size: 15px; line-height: 1.6; }
+  .agenda-text strong { display: block; color: var(--white); margin-bottom: 2px; }
+  .agenda-text span { color: var(--gray); font-size: 13px; }
+
+  .about-right { display: flex; flex-direction: column; gap: 24px; }
+  .info-card {
+    background: var(--navy-mid);
+    border: 1px solid rgba(0,180,166,0.2);
+    border-radius: 16px; padding: 28px;
+  }
+  .info-card h3 { font-family: 'Lexend', sans-serif; font-size: 18px; font-weight: 700; margin-bottom: 16px; }
+  .info-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 14px; }
+  .info-row:last-child { border-bottom: none; }
+  .info-row span:first-child { color: var(--gray); }
+  .info-row span:last-child { font-weight: 500; color: var(--white); }
+
+  /* AUDIENCE */
+  .audience { background: var(--navy-mid); }
+  .audience-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 24px; margin-top: 50px; }
+  .audience-card {
+    background: rgba(10,22,40,0.8); border: 1px solid rgba(0,180,166,0.15);
+    border-radius: 16px; padding: 32px 28px;
+    transition: all 0.3s;
+  }
+  .audience-card:hover { border-color: rgba(0,180,166,0.4); transform: translateY(-4px); }
+  .audience-icon { font-size: 36px; margin-bottom: 16px; }
+  .audience-pct { font-family: 'Lexend', sans-serif; font-size: 38px; font-weight: 800; color: var(--teal); }
+  .audience-type { font-size: 16px; font-weight: 600; margin: 8px 0; }
+  .audience-desc { font-size: 14px; color: #ACD8D2; line-height: 1.6; }
+
+  /* SPEAKER */
+  .speaker-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+  .speaker-photo {
+    width: 100%; aspect-ratio: 1;
+    background: rgba(0,180,166,0.08);
+    border: 2px solid rgba(0,180,166,0.2);
+    border-radius: 20px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 80px;
+    position: relative; overflow: hidden;
+  }
+  .speaker-photo::after {
+    content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 40%;
+    background: linear-gradient(transparent, rgba(10,22,40,0.6));
+  }
+  .speaker-tag { font-size: 13px; color: var(--teal); font-weight: 600; margin-bottom: 10px; }
+  .speaker-name { font-family: 'Lexend', sans-serif; font-size: 36px; font-weight: 800; margin-bottom: 16px; }
+  .speaker-bio { font-size: 16px; color: #ACD8D2; line-height: 1.7; margin-bottom: 28px; }
+  .speaker-skills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .skill-pill { background: rgba(0,180,166,0.1); border: 1px solid rgba(0,180,166,0.25); border-radius: 100px; padding: 6px 14px; font-size: 13px; color: var(--teal); }
+
+  /* CTA */
+  .cta-section {
+    text-align: center;
+    background: linear-gradient(135deg, rgba(43,187,169,0.12) 0%, rgba(47,216,184,0.06) 100%);
+    border-top: 1px solid rgba(43,187,169,0.2);
+    border-bottom: 1px solid rgba(43,187,169,0.2);
+    padding: 100px 60px;
+  }
+  .cta-section h2 { font-family: 'Lexend', sans-serif; font-size: clamp(32px, 4vw, 56px); font-weight: 800; margin-bottom: 16px; }
+  .cta-section p { font-size: 18px; color: #ACD8D2; margin-bottom: 40px; }
+  .price-box {
+    display: inline-flex; flex-direction: column; align-items: center;
+    background: var(--navy-mid); border: 1px solid rgba(0,180,166,0.3);
+    border-radius: 20px; padding: 32px 48px;
+    margin-bottom: 36px; position: relative;
+  }
+  .price-free { font-family: 'Lexend', sans-serif; font-size: 52px; font-weight: 800; color: var(--teal); }
+  .price-sub { font-size: 14px; color: var(--gray); }
+  .price-note { font-size: 13px; color: #34EEC3; font-weight: 500; margin-top: 8px; }
+
+  /* FORM */
+  .form-wrap { max-width: 480px; margin: 0 auto; }
+  .form-group { display: flex; flex-direction: column; gap: 12px; margin-bottom: 14px; }
+  .form-input {
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(0,180,166,0.2);
+    border-radius: 10px; padding: 14px 18px;
+    color: var(--white); font-size: 15px; font-family: 'Be Vietnam Pro', sans-serif;
+    outline: none; transition: border-color 0.2s;
+    width: 100%;
+  }
+  .form-input::placeholder { color: var(--gray); }
+  .form-input:focus { border-color: var(--teal); }
+  .btn-submit {
+    width: 100%; background: var(--teal); color: #0D1F1D;
+    padding: 16px; border: none; border-radius: 10px;
+    font-family: 'Lexend', sans-serif; font-size: 17px; font-weight: 700;
+    cursor: pointer; transition: all 0.25s;
+    box-shadow: 0 0 30px rgba(43,187,169,0.4);
+  }
+  .btn-submit:hover { background: var(--teal-light); transform: translateY(-2px); }
+  .form-disclaimer { font-size: 12px; color: var(--gray); margin-top: 12px; text-align: center; }
+
+  /* FOOTER */
+  footer {
+    padding: 40px 60px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .footer-logo { font-family: 'Lexend', sans-serif; font-weight: 800; font-size: 16px; }
+  .footer-logo span { color: var(--teal); }
+  .footer-copy { font-size: 13px; color: var(--gray); }
+
+  @media (max-width: 900px) {
+    nav { padding: 16px 24px; }
+    .hero { padding: 100px 24px 60px; }
+    .hero-visual { display: none; }
+    .stats-band { grid-template-columns: repeat(2,1fr); padding: 40px 24px; }
+    section { padding: 70px 24px; }
+    .about { grid-template-columns: 1fr; gap: 40px; }
+    .audience-grid { grid-template-columns: 1fr; }
+    .speaker-wrap { grid-template-columns: 1fr; gap: 40px; }
+    .cta-section { padding: 70px 24px; }
+    footer { padding: 30px 24px; flex-direction: column; gap: 12px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">THE FUTURE <span>ANALYST</span></div>
+  <a href="#register" class="nav-cta">Đăng ký ngay →</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="grid-overlay"></div>
+  <div class="hero-content">
+    <div class="badge"><span class="badge-dot"></span> Talkshow miễn phí · Sắp diễn ra</div>
+    <h1>Master <em>Data Analysis</em> with Power BI</h1>
+    <p class="hero-desc">
+      Biến dữ liệu thô thành insight thuyết phục. Học cách xây dựng dashboard tự động và trình bày như một analyst chuyên nghiệp — trong 1 buổi talkshow thực chiến.
+    </p>
+    <div class="hero-actions">
+      <a href="#register" class="btn-primary">Đăng ký miễn phí</a>
+      <a href="#agenda" class="btn-secondary">Xem chương trình ↓</a>
+    </div>
+  </div>
+
+  <!-- Dashboard Mockup -->
+  <div class="hero-visual">
+    <div class="dashboard-mockup">
+      <div class="dash-header">
+        <div class="dash-title">📊 Sales Dashboard · 2025</div>
+        <div class="dash-dots"><div class="dash-dot"></div><div class="dash-dot"></div><div class="dash-dot"></div></div>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi"><div class="kpi-label">Revenue</div><div class="kpi-value">4.2B</div><div class="kpi-change">↑ 18%</div></div>
+        <div class="kpi"><div class="kpi-label">Customers</div><div class="kpi-value">12K</div><div class="kpi-change">↑ 32%</div></div>
+        <div class="kpi"><div class="kpi-label">Churn</div><div class="kpi-value">2.1%</div><div class="kpi-change">↓ 0.4%</div></div>
+      </div>
+      <div class="chart-bar">
+        <div class="chart-label">Monthly Revenue · Q1–Q4</div>
+        <div class="bars">
+          <div class="bar" style="height:40%"></div>
+          <div class="bar" style="height:55%"></div>
+          <div class="bar" style="height:48%"></div>
+          <div class="bar" style="height:70%"></div>
+          <div class="bar bar-accent" style="height:85%"></div>
+          <div class="bar" style="height:62%"></div>
+          <div class="bar" style="height:90%"></div>
+          <div class="bar bar-accent" style="height:100%"></div>
+        </div>
+      </div>
+      <div class="tags">
+        <span class="tag">Power BI</span>
+        <span class="tag">DAX</span>
+        <span class="tag">Data Model</span>
+        <span class="tag">Auto-refresh</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-band">
+  <div><div class="stat-num">1,200+</div><div class="stat-label">Học viên đã đào tạo</div></div>
+  <div><div class="stat-num">96%</div><div class="stat-label">Hài lòng sau khóa học</div></div>
+  <div><div class="stat-num">150+</div><div class="stat-label">Doanh nghiệp đối tác</div></div>
+  <div><div class="stat-num">10 ngày</div><div class="stat-label">Đến ngày diễn ra</div></div>
+</div>
+
+<!-- ABOUT / AGENDA -->
+<section id="agenda">
+  <div class="about">
+    <div>
+      <div class="section-tag">Chương trình</div>
+      <h2 class="section-title">Bạn sẽ học được gì trong buổi Talkshow?</h2>
+      <p class="section-desc">Không lý thuyết suông — chỉ có kiến thức thực chiến được đúc kết từ hàng trăm dự án thực tế.</p>
+      <div class="agenda-list">
+        <div class="agenda-item">
+          <div class="agenda-num">01</div>
+          <div class="agenda-text"><strong>Tư duy phân tích như Consultant</strong><span>Framework phân tích dữ liệu mà top analyst đang dùng</span></div>
+        </div>
+        <div class="agenda-item">
+          <div class="agenda-num">02</div>
+          <div class="agenda-text"><strong>Power BI từ A đến Dashboard</strong><span>Kết nối nguồn data → làm sạch → mô hình hóa → DAX</span></div>
+        </div>
+        <div class="agenda-item">
+          <div class="agenda-num">03</div>
+          <div class="agenda-text"><strong>Storytelling bằng Data</strong><span>Cách biến số liệu thành câu chuyện thuyết phục lãnh đạo</span></div>
+        </div>
+        <div class="agenda-item">
+          <div class="agenda-num">04</div>
+          <div class="agenda-text"><strong>Live Demo & Q&A</strong><span>Thực hành trực tiếp và hỏi đáp với chuyên gia</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="about-right">
+      <div class="info-card">
+        <h3>📅 Thông tin sự kiện</h3>
+        <div class="info-row"><span>Hình thức</span><span>Online (Zoom)</span></div>
+        <div class="info-row"><span>Thời gian</span><span>Sắp thông báo</span></div>
+        <div class="info-row"><span>Thời lượng</span><span>~2 giờ</span></div>
+        <div class="info-row"><span>Phí tham gia</span><span style="color:var(--teal);font-weight:700">MIỄN PHÍ 100%</span></div>
+        <div class="info-row"><span>Số lượng</span><span>Có hạn — ưu tiên đăng ký sớm</span></div>
+      </div>
+      <div class="info-card">
+        <h3>🎁 Nhận được sau buổi học</h3>
+        <div class="info-row"><span>Slide + tài liệu</span><span>✓</span></div>
+        <div class="info-row"><span>Template dashboard</span><span>✓</span></div>
+        <div class="info-row"><span>Ưu đãi khóa học chính</span><span>✓ Độc quyền</span></div>
+        <div class="info-row"><span>Certificate tham dự</span><span>✓</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AUDIENCE -->
+<section class="audience">
+  <div style="text-align:center">
+    <div class="section-tag">Đối tượng phù hợp</div>
+    <h2 class="section-title">Talkshow này dành cho ai?</h2>
+    <p class="section-desc" style="margin:0 auto">Dù bạn đang đi làm, đang học hay đã từng học data — buổi talkshow này đều có giá trị dành cho bạn.</p>
+  </div>
+  <div class="audience-grid">
+    <div class="audience-card">
+      <div class="audience-icon">💼</div>
+      <div class="audience-pct">50%</div>
+      <div class="audience-type">Người đi làm</div>
+      <div class="audience-desc">Muốn nâng cao kỹ năng phân tích data để thăng tiến hoặc chuyển ngành sang data/analytics</div>
+    </div>
+    <div class="audience-card">
+      <div class="audience-icon">🎓</div>
+      <div class="audience-pct">30%</div>
+      <div class="audience-type">Sinh viên</div>
+      <div class="audience-desc">Muốn có portfolio và kỹ năng thực chiến trước khi ra trường, tăng lợi thế cạnh tranh</div>
+    </div>
+    <div class="audience-card">
+      <div class="audience-icon">🚀</div>
+      <div class="audience-pct">20%</div>
+      <div class="audience-type">Học viên cũ</div>
+      <div class="audience-desc">Đã học e-learning tại TFA, muốn nâng cấp lên Power BI chuyên sâu và automation</div>
+    </div>
+  </div>
+</section>
+
+<!-- SPEAKER -->
+<section>
+  <div class="speaker-wrap">
+    <div class="speaker-photo">👨‍💻</div>
+    <div>
+      <div class="speaker-tag">Diễn giả</div>
+      <div class="speaker-name">The Future Analyst Team</div>
+      <p class="speaker-bio">
+        Đội ngũ chuyên gia phân tích dữ liệu với nhiều năm kinh nghiệm thực chiến tại các công ty hàng đầu Việt Nam. Chuyên đào tạo Power BI, Data Analytics và Analytical Thinking cho hơn 1,200 học viên.
+      </p>
+      <div class="speaker-skills">
+        <span class="skill-pill">Power BI</span>
+        <span class="skill-pill">DAX</span>
+        <span class="skill-pill">Data Modeling</span>
+        <span class="skill-pill">Business Intelligence</span>
+        <span class="skill-pill">Data Storytelling</span>
+        <span class="skill-pill">SQL</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA / REGISTER -->
+<section class="cta-section" id="register">
+  <div class="section-tag" style="display:block;margin-bottom:14px">Đăng ký ngay</div>
+  <h2>Đừng để cơ hội này qua đi</h2>
+  <p>Số lượng chỗ có hạn — đăng ký ngay để giữ chỗ của bạn</p>
+
+  <div class="price-box">
+    <div class="price-free">FREE</div>
+    <div class="price-sub">Hoàn toàn miễn phí</div>
+    <div class="price-note">🎁 Tặng kèm ưu đãi độc quyền khóa học chính</div>
+  </div>
+
+  <div class="form-wrap">
+    <div class="form-group">
+      <input class="form-input" type="text" placeholder="Họ và tên của bạn *">
+      <input class="form-input" type="email" placeholder="Email *">
+      <input class="form-input" type="tel" placeholder="Số điện thoại *">
+      <select class="form-input" style="cursor:pointer">
+        <option value="" disabled selected>Bạn thuộc nhóm nào? *</option>
+        <option>Người đi làm</option>
+        <option>Sinh viên</option>
+        <option>Học viên cũ của TFA</option>
+        <option>Khác</option>
+      </select>
+    </div>
+    <button class="btn-submit">Đăng ký tham dự — MIỄN PHÍ →</button>
+    <p class="form-disclaimer">🔒 Thông tin của bạn được bảo mật tuyệt đối. Chúng tôi không spam.</p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">THE FUTURE <span>ANALYST</span></div>
+  <div class="footer-copy">© 2026 The Future Analyst. All rights reserved.</div>
+</footer>
+
+</body>
+</html>
